@@ -5,6 +5,7 @@ All notable changes. The format follows [Keep a Changelog](https://keepachangelo
 ## Unreleased
 
 ### Added
+- A logo and badges in the README; the repository is public under the MIT license.
 - `oc-colab doctor` and `oc-colab setup`: check, and install, everything the tool needs (uv, the Colab CLI, an SSH key, sign-in).
 - Linux support: the Colab CLI runs in the local shell instead of WSL.
 - ESLint and ruff, Node and Python tests on Linux and Windows in CI, Dependabot, a pre-commit hook.

@@ -1,4 +1,13 @@
-# colab-llm
+<p align="center"><img src="docs/assets/logo.svg" alt="colab-llm logo: a terminal prompt inside a cloud" width="128"></p>
+
+<h1 align="center">colab-llm</h1>
+
+<p align="center">
+  <a href="https://github.com/steffenaxer/colab-llm/actions/workflows/ci.yml"><img src="https://github.com/steffenaxer/colab-llm/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/node-%E2%89%A522-339933.svg" alt="Node 22 or newer">
+  <img src="https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20(WSL)-lightgrey.svg" alt="Linux and Windows with WSL">
+</p>
 
 Use a large coding model on a Google Colab GPU from [opencode](https://opencode.ai) on your own machine (Linux, or Windows with WSL), with hard
 limits on how many compute units it can spend.
