@@ -2,7 +2,8 @@
 
 ## Reporting
 
-Report a vulnerability privately through GitHub's "Report a vulnerability" button on the Security tab, not in a public issue.
+Report a vulnerability privately, not in a public issue: use "Report a vulnerability" on the repository's Security tab where private
+vulnerability reporting is enabled, otherwise contact the maintainer directly.
 
 ## What the tool handles
 
