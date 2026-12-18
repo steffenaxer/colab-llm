@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "Run Qwen4-35B-A3B on a Google Colab GPU and use it from opencode, with hard limits on compute-unit spending",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "MIT",
   "bin": {
     "oc-colab": "oc-colab.js"
   },

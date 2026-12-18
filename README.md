@@ -82,3 +82,7 @@ bench/               agent-shaped load used for the engine comparison
 test/                unit tests
 docs/                design, operations, measurements
 ```
+
+## License
+
+[MIT](LICENSE).
