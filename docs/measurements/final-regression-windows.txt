@@ -1,0 +1,9 @@
+[   3 s] Requesting L4 (attempt 1 of 60)...
+[   9 s] GPU allocated (L4)
+[  15 s] Installing Strata and starting Qwen4-35B-A3B (first start downloads about 37 GB)...
+[  28 s] Watchdog active: release after 20 min idle or 8 h
+[ 542 s] Colab server ready, starting opencode
+
+> build · qwen4
+OK
+[ 609 s] Releasing Colab GPU...
