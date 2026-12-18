@@ -3,22 +3,25 @@
 ## Setup
 
 `oc-colab setup` does steps 2 and 3 for you (uv, the Colab CLI, the SSH key) and starts the sign-in; `oc-colab doctor` reports what is
-missing. The steps by hand, and on Linux without step 1:
+missing. The steps by hand. Step 1 is for Windows only; on Linux the commands of steps 2 and 3 run in your own shell, on Windows
+inside WSL.
 
-1. WSL with Ubuntu 24.04. Check `wsl -l -v`. WSL may provision a new instance with another default user; install everything
+1. (Windows) WSL with Ubuntu 24.04. Check `wsl -l -v`. WSL may provision a new instance with another default user; install everything
    as that user.
-2. The Colab CLI in WSL, with a file-based keyring because WSL has none:
+2. The Colab CLI, with a file-based keyring because WSL and most servers have none:
    ```
    curl -LsSf https://astral.sh/uv/install.sh | sh
    uv tool install google-colab-cli --with keyrings.alt     # set UV_HTTP_TIMEOUT=300 on a slow link
    ~/.local/bin/colab whoami                                # prints a URL; sign in, paste the code
    ~/.local/bin/colab usage                                 # balance, rate, active assignments
    ```
-   The CLI supports Linux and macOS only, which is why it runs in WSL.
-3. An SSH key for WSL: `ssh-keygen -t ed25519` (the CLI needs `~/.ssh/id_ed25519`).
-4. Node 22+ (the tests use the test runner's glob support) and `npm install -g github:steffenaxer/colab-llm`, or `npm install` and `npm link` in a clone. Python 3 is needed for the tests only.
+   The CLI supports Linux and macOS only, which is why it runs in WSL on Windows.
+3. An SSH key: `ssh-keygen -t ed25519` (the CLI needs `~/.ssh/id_ed25519`).
+4. Node 22+ and `npm install -g github:steffenaxer/colab-llm`, or `npm install` and `npm link` in a clone. On Windows, Node runs on Windows,
+   not in WSL. Python 3 is needed for the tests only.
 5. Open <https://colab.research.google.com/> once in a browser to accept the terms, if the first allocation asks for it.
-6. opencode on the PATH, or `OC_OPENCODE` set to its full path. On Windows this must be the `.exe`; a `.cmd` shim is not accepted: it would need a shell that splits and executes the prompt text.
+6. opencode on the PATH, or `OC_OPENCODE` set to its full path. On Windows this must be the `.exe`; a `.cmd` shim is not accepted: it
+   would need a shell that splits and executes the prompt text.
 
 ## Smoke test
 

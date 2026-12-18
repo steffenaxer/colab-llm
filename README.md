@@ -1,14 +1,14 @@
 # colab-llm
 
-Use a large coding model on a Google Colab GPU from [opencode](https://opencode.ai) on your own Windows machine, with hard
+Use a large coding model on a Google Colab GPU from [opencode](https://opencode.ai) on your own machine (Linux, or Windows with WSL), with hard
 limits on how many compute units it can spend.
 
 `oc-colab` allocates an NVIDIA L4 with the official [Colab CLI](https://github.com/googlecolab/google-colab-cli), installs the
 [Strata](https://github.com/Niko1221/Strata) inference engine on the runtime, serves Qwen4-35B-A3B, forwards the port over SSH
 and starts opencode against it. When opencode exits the GPU is released, or kept warm for a reconnect.
 
-Measured on one account: a cold start takes about 11 minutes, a warm reconnect took 18 s (25 s and 136 s with an earlier order of steps). The first request on a fresh server
-took 71 s, because opencode's long prompt is prefilled once; the same task on the warm server took 4 to 6 s. On the L4 the
+Measured on one account, on Windows with WSL and on Linux: a cold start takes about 11 minutes, a warm reconnect took 18 s (25 s and
+136 s with an earlier order of steps). The first request on a fresh server took 71 s, because opencode's long prompt is prefilled once; the same task on the warm server took 4 to 6 s. On the L4 the
 prefill runs at about 740 tokens per second, so this is a second resource for long runs, not a replacement for a local GPU.
 See [cold start](docs/cold-start.md) and [engine comparison](docs/engine-comparison.md).
 
@@ -25,16 +25,19 @@ oc-colab                                        # opencode on the Colab model
 
 ## Requirements
 
-- Node 22 or newer.
-- **Windows** with WSL (Ubuntu 24.04), where the Colab CLI runs, or **Linux** (checked in Ubuntu 24.04), where it runs in the local
-  shell. macOS is untested (the install is not blocked).
-- opencode: `opencode.exe` on Windows (on the PATH, or `OC_OPENCODE` set to its full path), any `opencode` on the PATH elsewhere.
+| | Linux | Windows |
+|---|---|---|
+| Where the Colab CLI runs | the local shell | inside WSL (Ubuntu 24.04), because the CLI supports Linux and macOS only |
+| opencode | any `opencode` on the PATH | `opencode.exe`, on the PATH or via `OC_OPENCODE` (a `.cmd` shim is not accepted) |
+| Node | 22 or newer, on Linux | 22 or newer, on Windows (not in WSL) |
+| Status | checked end to end on Ubuntu 24.04 | checked end to end; macOS is untested (the install is not blocked) |
+
 - Installed by `oc-colab setup`: [uv](https://docs.astral.sh/uv/), the Colab CLI with a file-based keyring (`keyrings.alt`; WSL and
   servers have no keyring), an SSH key. You still sign in to Google once, and accept the Colab terms once in a browser. Details by
   hand: [operations](docs/operations.md).
 - A Colab plan with compute units that includes L4 runtimes.
-- A `strata` provider in `~/.config/opencode/opencode.json`. It is only the template for the `colab` provider, which is created as a
-  copy of it behind the tunnel; no local Strata server has to run:
+- A `strata` provider in `~/.config/opencode/opencode.json` (on Windows in the Windows profile, not in WSL). It is only the template
+  for the `colab` provider, which is created as a copy of it behind the tunnel; no local Strata server has to run:
   ```json
   { "model": "strata/qwen4",
     "providers": { "strata": { "settings": { "baseURL": "http://127.0.0.1:8081/v1", "apiKey": "..." },
