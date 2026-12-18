@@ -71,6 +71,15 @@ oc-colab setup                   # install what is missing
 | `OC_COLAB_KEEP` | set to `1` to never release on exit, also not on Ctrl-C or an error (for measuring; the watchdog still applies) | off |
 | `OC_OPENCODE` | full path of the opencode binary | found on the PATH |
 
+## Terms of use
+
+Use it with your own Google account, for yourself. Each user starts their own runtime and reaches it through their own SSH tunnel;
+the server on the runtime is not meant to be shared. Do not open the endpoint to other people, share an account, or run several
+accounts to get around limits: the [Colab terms](https://research.google.com/colaboratory/tos_v6.html) and
+[FAQ](https://research.google.com/colaboratory/faq.html) forbid providing access to Colab to third parties and list restricted
+activities. This project is an independent tool, not affiliated with or endorsed by Google. See also
+[docs/decisions.md](docs/decisions.md#colab-cli-and-an-ssh-tunnel-not-a-notebook-with-a-public-tunnel).
+
 ## Cost safety
 
 Only the compute units of the plan are used; the tool never buys any. The rules and where each is enforced are in
