@@ -4,6 +4,14 @@
   "description": "Run Qwen4-35B-A3B on a Google Colab GPU and use it from opencode, with hard limits on compute-unit spending",
   "private": true,
   "license": "MIT",
+  "author": "steffenaxer",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/steffenaxer/colab-llm.git"
+  },
+  "bugs": {
+    "url": "https://github.com/steffenaxer/colab-llm/issues"
+  },
   "bin": {
     "oc-colab": "oc-colab.js"
   },
@@ -13,13 +21,21 @@
     "vm_watchdog.py"
   ],
   "os": [
-    "win32"
+    "win32",
+    "linux",
+    "darwin"
   ],
   "engines": {
     "node": ">=22"
   },
   "scripts": {
     "check": "node --check oc-colab.js",
-    "test": "node --test \"test/*.test.js\" && python -m unittest discover -s test"
+    "lint": "eslint .",
+    "test": "node --test \"test/*.test.js\" && node test/run-python.js"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0"
   }
 }

@@ -1,0 +1,5 @@
+#!/bin/sh
+# Same gates as CI: lint and tests. Installed by `npm install` (prepare script), or by hand: git config core.hooksPath .githooks
+set -e
+npm run --silent lint
+npm test --silent

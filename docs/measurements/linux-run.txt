@@ -1,0 +1,29 @@
+Native Linux run: the tool executed inside WSL's Ubuntu 24.04 (no wsl wrapper, local shell), Node 22.24, a stub opencode that asks the tunnelled server,
+a throwaway opencode config. Runtime: the same L4 setup as the other runs.
+
+== cold start, OC_COLAB_WARM_MINUTES=30
+[   3 s] Requesting L4 (attempt 1 of 60)...
+[   9 s] GPU allocated (L4)
+[  14 s] Installing Strata and starting Qwen4-35B-A3B (first start downloads about 37 GB)...
+[  25 s] Watchdog active: release after 30 min idle or 8 h
+[ 544 s] Colab server ready, starting opencode
+stub opencode got: run hello
+{"object": "list", "data": [{"id": "qwen4-35b-a3b-ud-q4_k_xl", "object": "model", "created": 1797627252, "owned_by": "strata", "status": {"value": "loaded"}, "m
+[ 546 s] GPU stays warm: released after 30 minutes without load. Release now: oc-colab stop
+exit=0
+
+== warm reconnect with the final order of steps (watchdog beside the tunnel), then oc-colab stop
+[   1 s] Reusing running Colab session
+[   3 s] GPU allocated (L4)
+[  18 s] Watchdog active: release after 30 min idle or 8 h
+[  18 s] Colab server ready, starting opencode
+stub opencode got: run hello again
+{"object": "list", "data": [{"id": "qwen4-35b-a3b-ud-q4_k_xl", "object": "model", "created": 1797627252, "owned_by": "strata", "status": {"value": "loaded"}, "m
+[  20 s] GPU stays warm: released after 30 minutes without load. Release now: oc-colab stop
+exit=0
+--- config model during warm: strata/qwen4
+[   0 s] Releasing Colab GPU...
+stop exit=0
+--- config after stop: strata/qwen4 strata
+Usage rate: 0.00/hr
+Active assignments: 0

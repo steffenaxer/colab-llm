@@ -1,7 +1,11 @@
 # Runs inside the Colab kernel (started via `colab exec -f`): releases the GPU when it sits idle or the cap is hit,
 # even if the PC side never comes back to run `colab stop`. Engine-agnostic: it watches GPU utilisation.
 # IDLE_MINUTES, MAX_HOURS and SERVER_PORT are substituted per run by oc-colab.js.
-import socket, subprocess, threading, time, traceback
+import socket
+import subprocess
+import threading
+import time
+import traceback
 from google.colab import runtime  # imported here so that a runtime without it fails the exec loudly
 
 IDLE_MINUTES = 20
@@ -14,10 +18,7 @@ THREAD_NAME = "oc-watchdog-v2"  # a thread of an earlier format keeps its own na
 # The kernel keeps its globals between `colab exec` calls, so the thread is started once and every later call only
 # re-arms this shared state: new limits apply and the startup grace begins again. The cap counts from the first call,
 # so reconnecting does not extend it.
-try:
-    _state
-except NameError:
-    _state = {}
+_state = globals().setdefault("_state", {})
 _now = time.time()
 _state.setdefault("runtime_started", _now)
 _state.update(idle_minutes=IDLE_MINUTES, max_hours=MAX_HOURS, grace_minutes=STARTUP_GRACE_MINUTES, port=SERVER_PORT,

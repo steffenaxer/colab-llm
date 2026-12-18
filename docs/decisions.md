@@ -14,9 +14,11 @@ Rejected: a notebook that starts the server and a Cloudflare tunnel, with the UR
 It worked but needed a manual start and exposed a public URL.
 Open: the terms do not say explicitly that a private model server is allowed. This is a residual risk the operator accepts.
 
-## Windows through WSL
+## Windows through WSL, Linux natively
 
-Chosen: the CLI runs in WSL. Why: it supports Linux and macOS only. A keyring package is needed because WSL has none.
+Chosen: the CLI runs in WSL on Windows and in the local shell on Linux; `lib/platform.js` holds the few differences (the shell
+command, path mapping, how opencode is found, which signals exist). Why: the CLI supports Linux and macOS only. A keyring package is
+needed because WSL and most servers have none. macOS should work the same way but is untested.
 
 ## Strata with Qwen4-35B-A3B
 
@@ -44,7 +46,7 @@ account info lists H100, G4, A100, L4, T4), so this is pool capacity. Every fail
 
 ## Warm start is opt-in
 
-Chosen: `OC_COLAB_WARM_MINUTES=N` keeps the GPU and the server for a reconnect (25 s and 136 s in two measurements with an earlier order of steps); the default releases on exit.
+Chosen: `OC_COLAB_WARM_MINUTES=N` keeps the GPU and the server for a reconnect (18 s; 25 s and 136 s with an earlier order of steps); the default releases on exit.
 Why: a cold start is 11 minutes and its phases are set mostly by the download, the engine's own checks and the model load.
 The only way below minutes is not to start cold. A warm runtime costs 2.73 units per hour, so it is the operator's choice.
 Rejected: Google Drive as a weight cache (mounting needs a browser consent, throughput unmeasured, saves only the download),

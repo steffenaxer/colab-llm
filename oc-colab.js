@@ -1,15 +1,16 @@
 #!/usr/bin/env node
-// usage: oc-colab [opencode args]   |   oc-colab stop
-// Allocates a 24 GB+ Colab GPU through the official Colab CLI (inside WSL), serves Qwen4-35B-A3B with the Strata engine,
+// usage: oc-colab [opencode args]   |   oc-colab stop   |   oc-colab doctor   |   oc-colab setup
+// Allocates a 24 GB+ Colab GPU through the official Colab CLI (inside WSL on Windows, in the local shell on Linux), serves Qwen4-35B-A3B with the Strata engine,
 // forwards the port over SSH and runs opencode against it. See README.md and docs/ for the design and the cost rules.
 const fs = require("fs"), os = require("os"), path = require("path"), crypto = require("crypto");
 const { spawn, spawnSync } = require("child_process");
 const { parseBalance, maxHoursFor } = require("./lib/cost");
 const { parseSettings } = require("./lib/settings");
+const { buildSteps, runSteps } = require("./lib/doctor");
 const { isSessionGone, hardwareOf } = require("./lib/session");
 const { releaseAction } = require("./lib/release-policy");
 const { renderWatchdog } = require("./lib/watchdog-source");
-const { toWslPath } = require("./lib/wsl-path");
+const { shellCommand, hostPath, opencodeFromListing, acceptsOpencode, opencodeHint, signalExitCodes } = require("./lib/platform");
 const { withColabProvider, withDefaultRestored, savedDefault, isColabModel, requireStrataProvider } = require("./lib/opencode-config");
 
 const SESSION = "oc";
@@ -31,9 +32,12 @@ let settings;
 try { settings = parseSettings(process.env); } catch (e) { console.error(e.message); process.exit(1); }
 const { idleMinutes } = settings;
 
-const inWsl = (script, options = {}) =>
-  spawnSync("wsl", ["-e", "sh", "-c", script], { encoding: "utf8", timeout: options.timeout ?? 300000 });
-const sessionStatus = () => inWsl(`${COLAB} status -s ${SESSION}`);
+// The Colab CLI runs in WSL on Windows and in the local shell on Linux and macOS.
+const inShell = (script, options = {}) => {
+  const [command, args] = shellCommand(process.platform, script);
+  return spawnSync(command, args, { encoding: "utf8", timeout: options.timeout ?? 300000, stdio: options.inherit ? "inherit" : "pipe" });
+};
+const sessionStatus = () => inShell(`${COLAB} status -s ${SESSION}`);
 const sessionRunning = () => sessionStatus().status === 0;
 const sessionGone = () => isSessionGone(sessionStatus(), SESSION);
 const began = Date.now();
@@ -46,10 +50,10 @@ let opencodeBin;
 
 function remote(script, options = {}) {
   const encoded = Buffer.from(script).toString("base64");  // keeps quoting out of the ssh command line
-  return inWsl(`${COLAB} ssh -s ${SESSION} -- "echo ${encoded} | base64 -d | bash"`, options);
+  return inShell(`${COLAB} ssh -s ${SESSION} -- "echo ${encoded} | base64 -d | bash"`, options);
 }
 
-const balanceUnits = () => parseBalance(inWsl(`${COLAB} usage`).stdout);
+const balanceUnits = () => parseBalance(inShell(`${COLAB} usage`).stdout);
 
 async function allocate() {
   if (sessionRunning()) {
@@ -61,7 +65,7 @@ async function allocate() {
     for (const gpu of settings.gpus) {
       maxHoursFor(gpu, balanceUnits());  // throws when the balance cannot pay an hour above the reserve
       if (attempt % 4 === 1) log(`Requesting ${gpu} (attempt ${attempt} of ${ALLOCATE_ATTEMPTS})...`);
-      const created = inWsl(`COLAB_CLI_ASSIGN_RETRIES=0 ${COLAB} new -s ${SESSION} --gpu ${gpu}`).status === 0;
+      const created = inShell(`COLAB_CLI_ASSIGN_RETRIES=0 ${COLAB} new -s ${SESSION} --gpu ${gpu}`).status === 0;
       if (created || sessionRunning()) return { fresh: true, gpu: hardwareOf(sessionStatus().stdout) ?? gpu };  // a timed-out call can still have assigned another GPU's runtime
     }
     await sleepSeconds(15);
@@ -71,7 +75,8 @@ async function allocate() {
 
 function runAsync(script, timeoutMs) {
   return new Promise(resolve => {
-    const child = spawn("wsl", ["-e", "sh", "-c", script], { stdio: ["ignore", "pipe", "ignore"] });
+    const [command, args] = shellCommand(process.platform, script);
+    const child = spawn(command, args, { stdio: ["ignore", "pipe", "ignore"] });
     let output = "";
     child.stdout.on("data", chunk => { output += chunk; });
     const timer = setTimeout(() => child.kill(), timeoutMs);
@@ -86,11 +91,12 @@ async function ensureWatchdog(gpu) {
   const maxHours = maxHoursFor(gpu, balanceUnits());
   const source = renderWatchdog(fs.readFileSync(path.join(__dirname, "vm_watchdog.py"), "utf8"),
     { IDLE_MINUTES: idleMinutes, MAX_HOURS: maxHours, SERVER_PORT: REMOTE_PORT });
-  const script = path.join(os.tmpdir(), "oc-colab-watchdog.py");  // stdin hangs on a cold kernel, a file does not
+  fs.mkdirSync(STATE_DIR, { recursive: true });
+  const script = path.join(STATE_DIR, "watchdog.py");  // a file of the user's own, not a shared temp name; stdin hangs on a cold kernel, a file does not
   if (script.includes("'")) throw new Error(`The temp folder path contains a quote: ${script}`);
   fs.writeFileSync(script, source);
   for (let attempt = 1; attempt <= 4; attempt++) {  // the first call on a fresh runtime can time out while its kernel starts
-    const output = await runAsync(`${COLAB} exec -s ${SESSION} --timeout 60 -f '${toWslPath(script)}'`, 180000);
+    const output = await runAsync(`${COLAB} exec -s ${SESSION} --timeout 60 -f '${hostPath(process.platform, script)}'`, 180000);
     if (output.includes("watchdog started")) { log(`Watchdog active: release after ${idleMinutes} min idle or ${maxHours} h`); return; }
   }
   throw new Error("Could not start the idle watchdog on the runtime; refusing to run without it");
@@ -121,12 +127,14 @@ function startServer() {
 }
 
 const forwardPattern = `[-]L ${LOCAL_PORT}:localhost:${REMOTE_PORT}`;  // the bracket keeps pkill from matching its own command line
-const killForwards = () => inWsl(`pkill -f -- '${forwardPattern}'`, { timeout: 30000 });
+const killForwards = () => inShell(`pkill -f -- '${forwardPattern}'`, { timeout: 30000 });
 
 function startPortForward() {
-  return spawn("wsl", ["-e", "ssh", "-N", "-o", `ProxyCommand=${COLAB} ssh -s ${SESSION} --proxy-mode`,
+  // The tunnel is a child of the same shell that runs the Colab CLI, so its ProxyCommand finds the CLI there.
+  const ssh = ["ssh", "-N", "-o", `ProxyCommand=${COLAB} ssh -s ${SESSION} --proxy-mode`,
     "-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null", "-o", "ServerAliveInterval=30", "-o", "ExitOnForwardFailure=yes",
-    "-L", `${LOCAL_PORT}:localhost:${REMOTE_PORT}`, `root@${SESSION}`], { stdio: "ignore" });
+    "-L", `${LOCAL_PORT}:localhost:${REMOTE_PORT}`, `root@${SESSION}`];
+  return process.platform === "win32" ? spawn("wsl", ["-e", ...ssh], { stdio: "ignore" }) : spawn(ssh[0], ssh.slice(1), { stdio: "ignore" });
 }
 
 async function serverAnswers(seconds) {
@@ -155,14 +163,12 @@ function writeConfig(config) {  // atomic: a crash mid-write must not corrupt th
 }
 
 function resolveOpencode() {
-  const fromEnv = process.env.OC_OPENCODE;
-  const found = spawnSync("where", ["opencode"], { encoding: "utf8" });
-  const onPath = found.status === 0 ? found.stdout.split(/\r?\n/).find(candidate => /\.exe$/i.test(candidate)) : undefined;
-  const binary = fromEnv || onPath;
-  // A .cmd shim cannot be started without a shell, and a shell would split and execute the prompt text: only a binary is accepted.
-  if (!binary || !/\.exe$/i.test(binary) || !fs.existsSync(binary)) {
-    throw new Error("opencode.exe not found: put it on the PATH or set OC_OPENCODE to the full path of the opencode .exe");
+  let binary = process.env.OC_OPENCODE;
+  if (!binary) {
+    const finder = process.platform === "win32" ? spawnSync("where", ["opencode"], { encoding: "utf8" }) : spawnSync("sh", ["-c", "command -v opencode"], { encoding: "utf8" });
+    if (finder.status === 0) binary = opencodeFromListing(process.platform, finder.stdout);
   }
+  if (!acceptsOpencode(process.platform, binary) || !fs.existsSync(binary)) throw new Error(opencodeHint(process.platform));
   return binary;
 }
 const reloadOpencode = () => spawnSync(opencodeBin, ["reload"], { timeout: 10000 });
@@ -190,7 +196,7 @@ function restoreDefaultModel() {
 function stopRuntime() {
   log("Releasing Colab GPU...");
   for (let attempt = 1; attempt <= 3; attempt++) {
-    inWsl(`${COLAB} stop -s ${SESSION}`, { timeout: 120000 });  // stopping needs no SSH slot, so it goes before the tunnel is cleaned up
+    inShell(`${COLAB} stop -s ${SESSION}`, { timeout: 120000 });  // stopping needs no SSH slot, so it goes before the tunnel is cleaned up
     if (sessionGone()) { killForwards(); fs.rmSync(STATE_FILE, { force: true }); return true; }
   }
   killForwards();
@@ -217,7 +223,7 @@ function finish({ forceRelease = false, reload = true } = {}) {
   return released;
 }
 
-const SIGNAL_EXIT_CODES = { SIGINT: 130, SIGHUP: 129, SIGBREAK: 131 };
+const SIGNAL_EXIT_CODES = signalExitCodes(process.platform);
 
 function abortOn(signal) {
   console.error(`\n${signal}: cleaning up`);
@@ -253,7 +259,21 @@ function acquireLock() {
   process.on("exit", () => fs.rmSync(LOCK_FILE, { force: true }));
 }
 
+// `oc-colab doctor` reports what is missing; `oc-colab setup` also installs what can be installed.
+function runDoctor(fix) {
+  const steps = buildSteps({
+    platform: process.platform,
+    nodeVersion: process.versions.node,
+    sh: script => inShell(script),
+    affordsOneHour: balance => { try { maxHoursFor(settings.gpus[0], balance); return true; } catch { return false; } },
+    opencode: resolveOpencode,
+    hasStrataProvider: () => { try { requireStrataProvider(readConfig()); return true; } catch { return false; } },
+  });
+  return runSteps(steps, { fix, print: console.log, runFix: step => inShell(step.script, { inherit: true, timeout: 900000 }) }) ? 0 : 1;
+}
+
 async function main() {
+  if (process.argv[2] === "doctor" || process.argv[2] === "setup") return runDoctor(process.argv[2] === "setup");
   if (process.argv[2] === "stop") {
     let configChanged = false;
     try { configChanged = restoreDefaultModel(); } catch (e) { console.error(`Could not restore the opencode default model: ${e.message}`); }

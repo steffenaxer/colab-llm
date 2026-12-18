@@ -2,6 +2,9 @@
 
 ## Setup
 
+`oc-colab setup` does steps 2 and 3 for you (uv, the Colab CLI, the SSH key) and starts the sign-in; `oc-colab doctor` reports what is
+missing. The steps by hand, and on Linux without step 1:
+
 1. WSL with Ubuntu 24.04. Check `wsl -l -v`. WSL may provision a new instance with another default user; install everything
    as that user.
 2. The Colab CLI in WSL, with a file-based keyring because WSL has none:
@@ -13,9 +16,9 @@
    ```
    The CLI supports Linux and macOS only, which is why it runs in WSL.
 3. An SSH key for WSL: `ssh-keygen -t ed25519` (the CLI needs `~/.ssh/id_ed25519`).
-4. Node 22+ on Windows (the tests use the test runner's glob support), Python 3 for the tests, and `npm link` in this repository.
+4. Node 22+ (the tests use the test runner's glob support) and `npm install -g github:steffenaxer/colab-llm`, or `npm install` and `npm link` in a clone. Python 3 is needed for the tests only.
 5. Open <https://colab.research.google.com/> once in a browser to accept the terms, if the first allocation asks for it.
-6. opencode.exe on the PATH, or `OC_OPENCODE` set to its full path. A `.cmd` shim is not accepted: it would need a shell that splits and executes the prompt text.
+6. opencode on the PATH, or `OC_OPENCODE` set to its full path. On Windows this must be the `.exe`; a `.cmd` shim is not accepted: it would need a shell that splits and executes the prompt text.
 
 ## Smoke test
 
@@ -23,7 +26,7 @@
 then `Releasing Colab GPU`. Afterwards this must show `Active assignments: 0`:
 
 ```
-wsl -e sh -c "~/.local/bin/colab usage"
+~/.local/bin/colab usage        # on Windows: wsl -e sh -c "~/.local/bin/colab usage"
 ```
 
 The test costs about 0.5 units. To time the phases, set `OC_COLAB_KEEP=1`, read the logs on the runtime, then `oc-colab stop`
@@ -32,7 +35,7 @@ The test costs about 0.5 units. To time the phases, set `OC_COLAB_KEEP=1`, read 
 ## After a crash or an unclear state
 
 1. `oc-colab stop`. It restores the opencode default model and releases the runtime; it exits non-zero if the runtime is still there.
-2. Check `wsl -e sh -c "~/.local/bin/colab usage"`: `Active assignments` must be 0 and the rate 0.00/hr.
+2. Check `~/.local/bin/colab usage` (on Windows: `wsl -e sh -c "~/.local/bin/colab usage"`): `Active assignments` must be 0 and the rate 0.00/hr.
 3. If the opencode default is still `colab/...`, set `model` back by hand. `~/.config/opencode/opencode.json.bak-colab` holds the
    config as it was before the very first run, so it can be older than your last change.
 4. "Another oc-colab run is active": the lock names a process id. A lock left by a crashed run is taken over automatically; delete `~/.oc-colab/lock` by hand only if that process id now belongs to another program.

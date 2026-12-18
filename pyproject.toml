@@ -1,0 +1,7 @@
+# Only configures ruff for the Python files (vm_watchdog.py, bench/, test/); the project itself is a Node package.
+[tool.ruff]
+line-length = 130
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "UP", "SIM"]

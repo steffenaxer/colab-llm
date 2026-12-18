@@ -8,6 +8,7 @@ Output behind `../cold-start.md` and `../engine-comparison.md`. API key fragment
 | `cold-start-run2-pc-log.txt`, `cold-start-run2-runtime-log.txt` | cold start after the optimisations |
 | `cold-start-run3-pc-log.txt`, `cold-start-run4-pc-log.txt` | a third and a fourth cold start with refactored versions of the script, the fourth with the final one (no runtime log was kept) |
 | `warm-start.txt` | warm reconnects with the script of run 3, and the earlier script's 6 s |
+| `linux-run.txt` | the tool run natively on Linux (WSL's Ubuntu 24.04, Node 22, a stub opencode): a cold start, a warm reconnect of 18 s with the final order of steps, and `oc-colab stop` |
 | `oc-run-timings.txt`, `llamacpp-start.txt`, `transcribed-facts.txt` | timings, burn rates, runtime facts and the account's GPU list, transcribed |
 | `bench-strata.txt`, `bench-llamacpp.txt` | `bench/agent_turns.py` against Strata and llama.cpp, same runtime, `EFFORT=low` |
 | `bench-strata-effort-off.txt` | the first Strata run with `reasoning_effort` off, on a cold server; not comparable with the other two |

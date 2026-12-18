@@ -1,5 +1,9 @@
 """Tests of the release decision in vm_watchdog.py, with the Colab module stubbed. Run: python -m unittest discover -s test"""
-import importlib.util, pathlib, sys, types, unittest
+import importlib.util
+import pathlib
+import sys
+import types
+import unittest
 
 stub = types.ModuleType("google.colab")
 stub.runtime = types.SimpleNamespace(unassign=lambda: None)

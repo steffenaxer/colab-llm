@@ -4,13 +4,13 @@
 
 | Component | Where | Job |
 |---|---|---|
-| `oc-colab.js` | Windows | orchestrates a run: allocation, watchdog, server, tunnel, opencode, release |
-| `lib/` | Windows | pure logic with unit tests: cost rules, settings, release policy, session status, opencode config edits, WSL paths, watchdog rendering |
-| `colab` CLI | WSL | Google's official client: allocates runtimes (`new`), runs code in the kernel (`exec`), SSH over WebSocket (`ssh`), releases (`stop`) |
-| `ssh -L` through `colab ssh --proxy-mode` | WSL | forwards runtime port 9090 to `localhost:18000` on Windows; no public tunnel |
+| `oc-colab.js` | the PC (Windows or Linux) | orchestrates a run: allocation, watchdog, server, tunnel, opencode, release |
+| `lib/` | the PC | pure logic with unit tests: cost rules, settings, release policy, session status, platform differences, doctor steps, opencode config edits, watchdog rendering |
+| `colab` CLI | WSL on Windows, the local shell on Linux | Google's official client: allocates runtimes (`new`), runs code in the kernel (`exec`), SSH over WebSocket (`ssh`), releases (`stop`) |
+| `ssh -L` through `colab ssh --proxy-mode` | WSL on Windows, the local shell on Linux | forwards runtime port 9090 to `localhost:18000` of the PC; no public tunnel |
 | Strata | Colab runtime | serves Qwen4-35B-A3B (UD-Q4_K_XL, DFlash2 drafter, int8 KV) behind an OpenAI-compatible API on port 9090 |
 | `vm_watchdog.py` | Colab kernel | releases the GPU when it is idle or the cap is reached |
-| opencode | Windows | the user's agent; its `colab` provider points at `localhost:18000` |
+| opencode | the PC | the user's agent; its `colab` provider points at `localhost:18000` |
 
 ## Flow of a cold start
 
@@ -38,7 +38,7 @@ sequenceDiagram
 ```
 
 A warm start skips the VRAM check, the install and the launch. The session exists, the watchdog is re-armed beside the tunnel (new
-limits, new startup allowance) and the server answers; a reconnect took 25 s and 136 s in two measurements with an earlier order of steps. If it does not answer within 30 to 50 s, or the state
+limits, new startup allowance) and the server answers; a reconnect took 18 s (25 s and 136 s with an earlier order of steps). If it does not answer within 30 to 50 s, or the state
 file is missing or malformed, the server is relaunched as in a cold start.
 
 ## State
@@ -49,7 +49,7 @@ file is missing or malformed, the server is relaunched as in a cold start.
 | opencode default model to restore | `~/.oc-colab/default-model.json` | survives a crash; `oc-colab stop` restores it |
 | lock against a second run | `~/.oc-colab/lock` | a second run would kill the first one's tunnel and release its GPU |
 | backup of the opencode config | `~/.config/opencode/opencode.json.bak-colab` | taken once, before the first edit; it is the config as of that first run |
-| watchdog with this run's limits | `%TEMP%\oc-colab-watchdog.py` | passed to `colab exec -f` |
+| watchdog with this run's limits | `~/.oc-colab/watchdog.py` | passed to `colab exec -f` |
 | phase timestamps, watchdog errors | `/tmp/phases.log`, `/tmp/strata.log`, `/tmp/drafting.log`, `/tmp/watchdog.log` on the runtime | measuring cold starts, diagnosing |
 
 The repository holds no runtime state.

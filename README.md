@@ -7,22 +7,34 @@ limits on how many compute units it can spend.
 [Strata](https://github.com/Niko1221/Strata) inference engine on the runtime, serves Qwen4-35B-A3B, forwards the port over SSH
 and starts opencode against it. When opencode exits the GPU is released, or kept warm for a reconnect.
 
-Measured on one account: a cold start takes about 11 minutes, a warm reconnect took 25 s and 136 s in two measurements with an earlier order of steps. The first request on a fresh server
+Measured on one account: a cold start takes about 11 minutes, a warm reconnect took 18 s (25 s and 136 s with an earlier order of steps). The first request on a fresh server
 took 71 s, because opencode's long prompt is prefilled once; the same task on the warm server took 4 to 6 s. On the L4 the
 prefill runs at about 740 tokens per second, so this is a second resource for long runs, not a replacement for a local GPU.
 See [cold start](docs/cold-start.md) and [engine comparison](docs/engine-comparison.md).
 
+## Quick start
+
+```
+npm install -g github:steffenaxer/colab-llm     # or: git clone, npm install, npm link
+oc-colab setup                                  # installs uv, the Colab CLI and an SSH key, signs you in to Colab
+oc-colab doctor                                 # checks everything and changes nothing
+oc-colab                                        # opencode on the Colab model
+```
+
+`setup` installs what can be installed and tells you what only you can provide; `doctor` shows the state at any time.
+
 ## Requirements
 
-- Windows with WSL (Ubuntu 24.04), Node 22 or newer, and the opencode binary (`opencode.exe` on the PATH, or `OC_OPENCODE` set to its full path). Python 3 is needed for the tests only.
-- The Colab CLI inside WSL, signed in once. WSL has no keyring, hence `keyrings.alt` (install [uv](https://docs.astral.sh/uv/) first):
-  ```
-  uv tool install google-colab-cli --with keyrings.alt
-  ~/.local/bin/colab whoami
-  ```
-- An SSH key in WSL (`ssh-keygen -t ed25519`) and the Colab terms accepted once in a browser. Details: [operations](docs/operations.md).
+- Node 22 or newer.
+- **Windows** with WSL (Ubuntu 24.04), where the Colab CLI runs, or **Linux** (checked in Ubuntu 24.04), where it runs in the local
+  shell. macOS is untested (the install is not blocked).
+- opencode: `opencode.exe` on Windows (on the PATH, or `OC_OPENCODE` set to its full path), any `opencode` on the PATH elsewhere.
+- Installed by `oc-colab setup`: [uv](https://docs.astral.sh/uv/), the Colab CLI with a file-based keyring (`keyrings.alt`; WSL and
+  servers have no keyring), an SSH key. You still sign in to Google once, and accept the Colab terms once in a browser. Details by
+  hand: [operations](docs/operations.md).
 - A Colab plan with compute units that includes L4 runtimes.
-- A `strata` provider in `~/.config/opencode/opencode.json`. It is only the template for the `colab` provider, which is created as a copy of it behind the tunnel; no local Strata server has to run:
+- A `strata` provider in `~/.config/opencode/opencode.json`. It is only the template for the `colab` provider, which is created as a
+  copy of it behind the tunnel; no local Strata server has to run:
   ```json
   { "model": "strata/qwen4",
     "providers": { "strata": { "settings": { "baseURL": "http://127.0.0.1:8081/v1", "apiKey": "..." },
@@ -32,10 +44,11 @@ See [cold start](docs/cold-start.md) and [engine comparison](docs/engine-compari
 ## Use
 
 ```
-npm link                         # once; puts `oc-colab` on the PATH
 oc-colab                         # interactive opencode on the Colab model
 oc-colab run "message"           # any opencode arguments are passed through
 oc-colab stop                    # release the GPU and restore the opencode default now
+oc-colab doctor                  # check the setup
+oc-colab setup                   # install what is missing
 ```
 
 | Variable | Meaning | Default |
@@ -63,12 +76,13 @@ and a release on exit, error and Ctrl-C.
 | [docs/cold-start.md](docs/cold-start.md) | time per start-up phase and what was optimised |
 | [docs/engine-comparison.md](docs/engine-comparison.md) | Strata against llama.cpp on the same runtime |
 | [docs/measurements/](docs/measurements/) | raw logs behind the numbers |
+| [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), [CHANGELOG.md](CHANGELOG.md) | working on the project, reporting problems, what changed |
 
 ## Development
 
 ```
-npm test        # unit tests: cost rules, settings, release policy, config edits, path mapping, watchdog rendering and decision
-npm run check   # syntax check of the entry point
+npm run lint       # ESLint (ruff runs in CI)
+npm test           # Node and Python unit tests: cost rules, settings, release policy, doctor, config edits, platform, watchdog
 ```
 
 The parts that talk to Colab (allocation, SSH, the watchdog on the runtime) are exercised only by real runs; the smoke test is in

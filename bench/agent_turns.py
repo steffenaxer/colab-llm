@@ -7,7 +7,11 @@ appending the previous answer, and prints time to first token, total time and de
 usage: [EFFORT=low] BENCH_API_KEY=... agent_turns.py BASE_URL MODEL [PREFIX_TOKENS] [TURNS]
 EFFORT is the reasoning_effort passed to the chat template (default low; a bare "off" returns HTTP 500 on llama.cpp).
 """
-import json, os, sys, time, urllib.request
+import json
+import os
+import sys
+import time
+import urllib.request
 
 base, model = sys.argv[1:3]
 key = os.environ["BENCH_API_KEY"]  # not an argument: arguments end up in the shell history and the process list

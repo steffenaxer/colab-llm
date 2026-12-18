@@ -77,14 +77,14 @@ re-arms the watchdog and reconnects the tunnel. Two reconnects with the previous
 136 s and 25 s to a ready server. The re-arm call took 127 s in the first and 17 s in the second; standalone on a warm kernel it took
 3 to 4 s in three calls (cause of the 127 s not known). An earlier script version, which did not wait for the watchdog, was ready
 after 6 s (`measurements/warm-start.txt`). The script now re-arms the watchdog beside the tunnel but still waits for it before
-opencode starts; that order has not been timed. Warm start is the only way below minutes; every phase above is paid once per runtime.
+opencode starts; that order took 18 s on Linux (`measurements/linux-run.txt`, one sample, 15 s of it the re-arm). Warm start is the only way below minutes; every phase above is paid once per runtime.
 
 ## Reproduce
 
 ```
 set OC_COLAB_KEEP=1                      # cmd; in PowerShell: $env:OC_COLAB_KEEP=1
 oc-colab run --standalone "Reply with OK"
-wsl -e sh -c "~/.local/bin/colab ssh -s oc -- 'cat /tmp/phases.log /tmp/strata.log'"
+~/.local/bin/colab ssh -s oc -- 'cat /tmp/phases.log /tmp/strata.log'   # on Windows: wsl -e sh -c "..."
 oc-colab stop
 ```
 
