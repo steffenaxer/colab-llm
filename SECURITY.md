@@ -2,8 +2,7 @@
 
 ## Reporting
 
-Report a vulnerability privately, not in a public issue: use "Report a vulnerability" on the repository's Security tab where private
-vulnerability reporting is enabled, otherwise contact the maintainer directly.
+Report a vulnerability privately, not in a public issue: use "Report a vulnerability" on the repository's Security tab.
 
 ## What the tool handles
 
