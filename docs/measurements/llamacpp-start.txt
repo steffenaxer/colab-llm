@@ -1,0 +1,10 @@
+Transcribed from the terminal output of the session (the server's own start-up polling loop, 10 s steps).
+
+llama.cpp b13467, CUDA 12.8 build, Unsloth UD-Q4_K_XL GGUF read directly from Strata's model folder,
+-ngl 99 -fa on -c 65536 --jinja --moe-cache-fit -ctk q8_0 -ctv q8_0:
+
+  first start of a llama-server:   up after 100 s   (CPU only: wrong LD_LIBRARY_PATH, no GPU memory used)
+  later start, GPU in use:        llama-server up after 50 s    (21444 MiB VRAM used, MoE cache 15492 MiB)
+
+The first number is from a CPU-only start (the CUDA libraries were not found and nothing printed an error). The 50 s start is the
+one that used the GPU; its page cache was warm from the earlier start.

@@ -1,0 +1,7 @@
+prefix about 10000 tokens, 5 turns
+turn  first-token  total   decode(pieces/s)
+   1       25.1 s   25.8 s    39.9
+   2        0.5 s    0.6 s    22.3
+   3        0.3 s    0.4 s    44.7
+   4        0.2 s    0.3 s    68.7
+   5        0.4 s    1.9 s    25.9

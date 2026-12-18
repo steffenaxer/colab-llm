@@ -1,0 +1,62 @@
+16:00:54 install start
+16:01:01 install done, launch
+16:01:23 drafter prefetch exit 0
+====
+16:01:03     Checking the engine for Qwen Qwen4-35B-A3B…
+16:01:03     Qwen Qwen4-35B-A3B needs its own engine. It downloads separately, and the Strata engine stays as it is.
+16:01:04     Downloading the engine for Qwen Qwen4-35B-A3B 0.1.84 (562 MB)
+16:01:08     Downloading the engine for Qwen Qwen4-35B-A3B… 100%
+16:01:11     Unpacking 0.1.84 linux-x86_64-cuda-cuda13
+16:01:23     Checking the package signature and every file
+16:01:25     Test-starting the engine for Qwen Qwen4-35B-A3B 0.1.84
+16:01:25     Engine for Qwen Qwen4-35B-A3B 0.1.84 (cuda) is installed.
+16:01:27     Getting Qwen Qwen4-35B-A3B UD-Q4_K_XL ready (a download may be large; it continues where it stopped if interrupted)…
+16:01:27     Getting your model ready
+16:01:27     Checking your computer
+16:01:28     Getting the helper packages ready
+16:01:28     Checking the engine for this PC
+16:01:28     Getting the model files: 0.0 of 37.1 GB
+16:02:09     Getting the model files (still working, 41 s so far)
+16:02:23     Downloading the model files: 1.9 of 37.1 GB
+16:02:42     Downloading the model files: 18.2 of 37.1 GB
+16:02:42     Downloading the model files: 24.7 of 37.1 GB
+16:02:42     Checking the files downloaded so far (24.7 of 37.1 GB); the download goes on after it
+16:04:28     Downloading the model files: 26.7 of 37.1 GB
+16:04:28     Downloading the model files: 36.2 of 37.1 GB Finishing the last pieces (903 MB left).
+16:04:28     Checking the files downloaded so far (36.2 of 37.1 GB); the download goes on after it
+16:05:08     Downloading the picture reader: 37.1 of 37.1 GB
+16:05:08     Checking that the model files are complete (a few minutes for a big model; nothing is downloaded): 37.1 of 37.1 GB
+16:05:11     The model files are on this computer; checking them
+16:05:42     The model files are on this computer; checking them (still working, 31 s so far)
+16:06:12     The model files are on this computer; checking them (still working, 61 s so far)
+16:06:42     The model files are on this computer; checking them (still working, 1 min so far)
+16:06:48     The model files are on this computer; checking them
+16:06:49     Preparing the model data for the engine (one time)
+16:07:07     The model files are on this computer; checking them
+16:07:07     Saving the model's settings
+16:07:47     Qwen Qwen4-35B-A3B UD-Q4_K_XL is ready.
+16:07:47     Writing this launch's settings…
+16:07:48     Settings are saved.
+16:07:48     Starting the engine and loading the model. The first start can take a few minutes.
+16:08:03     Loading the model… 15 s
+16:08:18     Loading the model… 30 s
+16:08:33     Loading the model… 45 s
+16:08:48     Loading the model… 60 s
+16:09:03     Loading the model… 75 s
+16:09:18     Loading the model… 90 s
+16:09:33     Loading the model… 105 s
+16:09:43     The model is loaded and answering.
+16:09:43     Ready: http://127.0.0.1:9090
+16:09:43     Strata is serving.
+16:09:43 
+16:09:43 Strata is serving.
+16:09:43   This computer  http://127.0.0.1:9090/v1
+16:09:43   Anthropic apps http://127.0.0.1:9090   (Claude Code: ANTHROPIC_BASE_URL, no /v1 at the end)
+16:09:43   API key        (masked)   (show it: strata launch --show-key)
+16:09:43   Engine log     /root/.local/state/strata/launch/ud-q4_k_xl-64k.engine.log   (follow it: strata logs --follow)
+16:09:43   Watch it:    STRATA_API_KEY=$(strata launch --show-key) strata monitor --url http://127.0.0.1:9090 --credential-env STRATA_API_KEY
+16:09:43   Connect an app:  strata connect opencode      Stop:  strata launch --stop
+16:09:43   To keep these settings for next time, add --save-preset NAME.
+====DRAFT
+Downloading the DFlash2 drafter… 0.00 of 0.79 GBDownloading the DFlash2 drafter… 0.79 of 0.79 GBDownloading the DFlash2 drafter… 0.79 of 0.79 GBPacking the DFlash2 drafter for the engine… 0.79 of 0.79 GBPreparing the DFlash2 drafter's smaller selector…The DFlash2 drafter's smaller selector is ready.The DFlash2 drafter is ready. 0.79 of 0.79 GB
+The DFlash2 drafter is ready: /root/.local/share/strata/Strata-data/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack

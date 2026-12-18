@@ -1,0 +1,16 @@
+prefix about 10000 tokens, 5 turns
+turn  first-token  total   decode(pieces/s)
+   1       18.1 s   19.2 s    33.1
+   2        0.6 s    1.0 s    36.5
+   3        0.4 s    0.6 s    36.8
+   4        0.4 s    0.8 s    42.5
+   5        0.4 s    2.3 s    39.4
+---- second conversation, same prefix
+prefix about 10000 tokens, 3 turns
+turn  first-token  total   decode(pieces/s)
+   1        0.2 s    1.0 s    46.4
+   2        0.4 s    0.8 s    44.1
+   3        0.4 s    0.6 s    37.6
+---- GPU/RAM
+21606 MiB, 23034 MiB
+Mem:              52          23           2          20          48          28

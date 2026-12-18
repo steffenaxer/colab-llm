@@ -1,0 +1,25 @@
+Warm reconnects with the script of run 3 (OC_COLAB_WARM_MINUTES=30, `run --standalone`, runtime from cold-start-run3 still allocated).
+The script awaited the watchdog before the tunnel in these two runs; the final script runs it beside the tunnel (not timed).
+
+== first reconnect, shortly after the cold start's answer
+[   3 s] Reusing running Colab session
+[   5 s] GPU allocated (L4)
+[ 132 s] Watchdog active: release after 30 min idle or 8 h
+[ 136 s] Colab server ready, starting opencode
+
+> build · qwen4
+OK
+[ 142 s] GPU stays warm: released after 30 minutes without load. Release now: oc-colab stop
+
+== second reconnect, directly after
+[   2 s] Reusing running Colab session
+[   4 s] GPU allocated (L4)
+[  21 s] Watchdog active: release after 30 min idle or 8 h
+[  25 s] Colab server ready, starting opencode
+
+> build · qwen4
+OK
+[  29 s] GPU stays warm: released after 30 minutes without load. Release now: oc-colab stop
+
+Earlier script version (transcribed, see oc-run-timings.txt): ready after 6 s, the watchdog was not awaited.
+Timing of the watchdog call alone on the warm kernel, three calls: 3.0 s, 4.0 s, 4.0 s.

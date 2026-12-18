@@ -1,0 +1,24 @@
+Transcribed from the outputs of the commands that produced them; no log file existed.
+
+Runtime (a probe on a fresh L4 runtime):
+  Ubuntu 24.04.5 LTS, glibc 2.39; 52 GiB RAM; 12 vCPUs (nproc)
+  NVIDIA L4, 23034 MiB, driver 580.82.07
+  strata 0.2.34 (build 0.1.84, python 3.12.15)
+
+Compute-unit burn rates (colab usage about 20 s after a runtime of that kind was allocated):
+  T4: Usage rate 1.32/hr (three rounds)
+  L4: Usage rate 2.73/hr (several runs)
+  A100, G4, H100: HTTP 503 in every try (three rounds), so no rate
+
+Idle GPU while the Strata server was up and unused: 0 %, 30.59 to 30.69 W (four samples).
+
+Allocation of an unavailable GPU with the CLI's own retries (first oc-colab version, default retries):
+  "[ 14 s] Requesting A100", "[ 209 s] Requesting G4", "[ 404 s] Requesting L4": about 195 s per failed request.
+
+Self-release: with the idle watchdog of that version (20 minute idle limit) a runtime was checked 590 s, 1010 s and 1340 s after
+the last load. Allocated at the first two, released at the third ("Usage rate 0.00/hr, Active assignments 0"), without a stop command.
+
+Strata plan output (strata launch --plan --family qwen4-35b-a3b): Compact "the model (27.2 GB)", Balanced "the model (36.8 GB)",
+UD-Q4_K_XL "the model (36.2 GB) and the draft layer (1.7 GB)".
+
+Account (read-only call of the ccu-info endpoint through the CLI's client): eligibleGpus H100, G4, A100, L4, T4; eligibleTpus V6E1, V5E1.

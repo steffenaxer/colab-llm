@@ -1,0 +1,17 @@
+Transcribed from the terminal output of the sessions in which they were measured (no log file existed).
+
+1. The same one-word task (prompt "Reply with OK") against the local Strata server, not Colab; wall time of the whole command:
+   opencode run --standalone -m strata/qwen4 "Reply with OK"
+   opencode run against the LOCAL strata server: 11 s
+   The prefix cache state of that local server at the time is unknown.
+
+2. The same task through an earlier version of oc-colab against a warm Colab runtime (warm reconnect, first request after an
+   earlier run on the same server):
+   [   1 s] Reusing running Colab session
+   [   6 s] Colab server ready, starting opencode
+   > build · qwen4
+   OK
+   [  77 s] GPU stays warm ...
+   (6 s to ready, 71 s from ready to the end of the answer)
+
+The cold starts' first request (71, 71, 70, 69 s) is in cold-start-run1-pc-log.txt to -run4-.

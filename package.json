@@ -1,0 +1,25 @@
+{
+  "name": "colab-llm",
+  "version": "0.1.0",
+  "description": "Run Qwen4-35B-A3B on a Google Colab GPU and use it from opencode, with hard limits on compute-unit spending",
+  "private": true,
+  "license": "UNLICENSED",
+  "bin": {
+    "oc-colab": "oc-colab.js"
+  },
+  "files": [
+    "oc-colab.js",
+    "lib/",
+    "vm_watchdog.py"
+  ],
+  "os": [
+    "win32"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "check": "node --check oc-colab.js",
+    "test": "node --test \"test/*.test.js\" && python -m unittest discover -s test"
+  }
+}

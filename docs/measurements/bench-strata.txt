@@ -1,0 +1,15 @@
+strata up after 131 s
+prefix about 10000 tokens, 5 turns
+turn  first-token  total   decode(pieces/s)
+   1       13.5 s   14.4 s    40.7
+   2        0.5 s    0.9 s    41.7
+   3        0.3 s    0.7 s    28.2
+   4        0.2 s    0.5 s    57.5
+   5        0.4 s    3.2 s    27.2
+---- second conversation, same prefix
+prefix about 10000 tokens, 3 turns
+turn  first-token  total   decode(pieces/s)
+   1        0.4 s    0.8 s    83.0
+   2        0.4 s    0.6 s    90.6
+   3        0.5 s    0.7 s    74.0
+22052 MiB
